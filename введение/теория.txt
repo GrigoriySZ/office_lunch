@@ -42,14 +42,27 @@ SwaggerUI  /docs
 Redoc     /redoc
 
 
+Dockerfile - инструкция по сборке образа
+Image(образ) - слепок собранный по докерфайлу
+Container(контейнер) - запущенный экземпляр образа
+
+pip freeze > requirements.txt
+
+СТРУКТУРА: 
+|-- backend/
+|---- Dockerfile
+|---- requirements.tst
+|-- frontend/
+|---- Dockerfile
+|---- package.JSON
+|-- docker-compose.yml
 
 
+Запусе Docker черех cmd:
+|-- docker compose up --build -d
 
+Остановка Docker:   
+|-- docker compose down
 
-
-
-
-
-
-
-
+Просмотр логов Docker: 
+|-- docker compose logs -f

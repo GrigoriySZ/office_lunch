@@ -1,0 +1,26 @@
+version: '3.8'
+
+services: 
+  backend:
+    build: ./offisniy_obed
+    container_name: office_lunch_backend
+    ports: 
+      # Пробрасываем поры "Начальный из докера:Локальный хост" 
+      - "8000:8000"
+    volumes:
+      # Объем памяти для сохранения операций с БД
+      - backend_data:/app
+    # Деректива для пересборки запущенного контейнера при падении
+    restart: always
+  
+  frontend:
+    build: ./lunch-api-test
+    container_name: office_lunch_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  backend_data: {}

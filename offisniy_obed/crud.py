@@ -65,3 +65,101 @@ async def update_session_status(db: AsyncSession, session_id: int, new_status: S
     await db.flush()
     await db.refresh(session)
     return session
+
+# CRUD для меню
+async def add_menu_item(db: AsyncSession, session_id: int, items: list[MenuItemCreate]) -> list[MenuItem]:
+    session = await get_session_by_id(db, session_id)
+    now = datetime.now()
+
+    # Проверяем активность сессии и дедлайн
+    if session.status != SessionStatus.active: 
+        raise HTTPException(status_code=400, detail='Нельзя добавлять меню в неактивную сессию')
+    if now >= session.deadline: 
+        raise HTTPException(status_code=400, detail='Дедлайн сессии уже истек')
+    
+    create_items = []
+    for item in items:
+        new_item = MenuItem(
+            session_id=session.id,
+            name=item.name,
+            price=item.price,
+        )
+        db.add(new_item)
+        create_items.append(new_item)
+
+    await db.flush() #Получаем id 
+
+    # Обновляем все элементы
+    for item in create_items:
+        await db.refresh(item)
+    return create_items
+
+# CRUD для заказов
+async def get_menu_item_by_id(db: AsyncSession, menu_item_id: int) -> MenuItem:
+    result = await db.execude(select(MenuItem).where(MenuItem.id == menu_item_id))
+    item = result.scalar_one_or_none()
+
+    if not item: 
+        raise HTTPException(status_code=404, detail=f'Блюдо с {menu_item_id} не найдено')
+    
+    return item
+
+async def add_order_item(db: AsyncSession, data: OrderItemCreate) -> OrderItem:
+    await get_user_by_id(db, data.user_id)
+    menu_item = await get_menu_item_by_id(db, data.menu_item_id)
+    session = await get_session_by_id(db, menu_item.session_id)
+
+    if session.status != SessionStatus.active:
+        raise HTTPException(status_code=400, detail='Нельзя добавлять меню в неактивную сессию')
+    if datetime.now() >= session.deadline:
+        raise HTTPException(status_code=400, detail='Дедлайн сессии уже истек')
+    
+    result = await db.execute(
+        select(OrderItem)
+        .join(MenuItem, OrderItem.menu_item_id == MenuItem.id)
+        .where(
+            OrderItem.user_id == data.user_id, 
+            OrderItem.menu_item_id == data.menu_item_id,
+            MenuItem.session_id == menu_item.session_id
+        )
+    )
+    existing_item = result.scalar_one_or_none()
+    if existing_item:
+        existing_item.quantity += data.quantity
+        await db.flush()
+        await db.refresh(existing_item)
+        return existing_item
+    else: 
+        new_order = OrderItem(
+            user_id=data.user_id, 
+            menu_item_id=data.menu_item_id,
+            quantity=data.quantity
+        )
+        await db.flush()
+        await db.refresh(new_order)
+        return new_order
+    
+# Удаленние позиции из заказа
+async def delete_order_item(db: AsyncSession, order_item_id: int) -> dict:
+    # 1. Проверка на существовани
+    result = await db.execute(select(OrderItem).where(OrderItem.id == order_item_id))
+    order_item = result.scalar_one_or_none()
+
+    if not order_item:
+        raise HTTPException(status_code=404, detail=f'Позиция с {order_item_id} не найдена')
+
+    # 2. Получить сессию для проверка дедлайнаа (через MenuItem)
+    menu_item = await get_menu_item_by_id(db, order_item.menu_item_id)
+    session = await get_session_by_id(db, menu_item.session_id)
+
+    # 3. Проверка сессии на дедлайн
+    if datetime.now() >= session.deadline:
+        raise HTTPException(status_code=400, detail='Дедлайн сессии уже истек')
+    
+    # 4. Удаляем позицию (.delete())
+    await db.delete(order_item)
+    await db.flush()
+
+    # 5. Врзвращаем словрь с ключем и сообщение
+    return {'detail': 'Позиция успешно удалена'}
+
