@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.pyc
+*.pyd
+*.db
+*.sqlite
+office_lunch.db
+.vscode/
+.idea/

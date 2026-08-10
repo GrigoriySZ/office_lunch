@@ -10,7 +10,7 @@ services:
     volumes:
       # Объем памяти для сохранения операций с БД
       - backend_data:/app
-    # Деректива для пересборки запущенного контейнера при падении
+    # Директива для пересборки запущенного контейнера при падении
     restart: always
   
   frontend:
@@ -23,4 +23,4 @@ services:
     restart: always
 
 volumes:
-  backend_data: {}
+  backend_data: {} 
