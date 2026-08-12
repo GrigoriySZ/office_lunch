@@ -38,7 +38,7 @@ async def create_session(db: AsyncSession, session_data: SessionCreate)->Session
     await db.refresh(new_session)
     return new_session
 
-async def get_active_sessions(db: AsyncSession)->list[Session]:
+async def get_active_sessions(db: AsyncSession) -> list[Session]:
     result = await db.execute(select(Session).where(Session.status == SessionStatus.active))
     return result.scalars().all()
 
@@ -96,7 +96,7 @@ async def add_menu_item(db: AsyncSession, session_id: int, items: list[MenuItemC
 
 # CRUD для заказов
 async def get_menu_item_by_id(db: AsyncSession, menu_item_id: int) -> MenuItem:
-    result = await db.execude(select(MenuItem).where(MenuItem.id == menu_item_id))
+    result = await db.execute(select(MenuItem).where(MenuItem.id == menu_item_id))
     item = result.scalar_one_or_none()
 
     if not item: 
