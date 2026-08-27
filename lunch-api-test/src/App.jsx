@@ -58,7 +58,7 @@ function App() {
             styles={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>1. Пользователи (/users)</legend>
-            <button onClick={()=>makeRequest('/users/')}>
+            <button onClick={() => makeRequest('/users/')}>
               GET /users
             </button>
 
@@ -67,12 +67,12 @@ function App() {
             <input 
               placeholder='Username'
               value={username}
-              onChange={(e)=>setUsername(e.target.value)}
+              onChange={e => setUsername(e.target.value)}
             />
             <input 
               placeholder='Email'
               value={email}
-              onChange={(e)=>setEmail(e.target.value)}
+              onChange={e => setEmail(e.target.value)}
             />
             <button onClick={()=>makeRequest('/users/', 'POST', {username, email})}>
               POST /users
@@ -94,26 +94,25 @@ function App() {
               type='number'
               placeholder='Creator ID'
               value={creatorId}
-              onChange={(e) => setCreatorId(Number(e.target.value))}
+              onChange={e => setCreatorId(Number(e.target.value))}
             />
             <input 
               type='text'
-              placeholder='Restaurant'
+              placeholder='Ресторан'
               value={restaurantName}
-              onChange={(e) => setRestaurantName(e.target.value)}
+              onChange={e => setRestaurantName(e.target.value)}
             />
             <input 
               type='text'
-              placeholder='Deadline'
+              placeholder='Дедлайн (ISO)'
               value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
+              onChange={e => setDeadline(e.target.value)}
             />
-            <button onClick={()=>makeRequest('/sessions/', 'POST', {
+            <button onClick={() => makeRequest('/sessions/', 'POST', {
               creator_id: creatorId, 
               restaurant_name: restaurantName,
               deadline: deadline
-              })}
-            >
+            })}>
               POST /sessions
             </button>
 
@@ -123,7 +122,7 @@ function App() {
               type='number'
               placeholder='Session ID'
               value={sessionId}
-              onChange={(e) => setSessionId(Number(e.targer.value))}
+              onChange={e => setSessionId(Number(e.targer.value))}
             />
             <button
               onClick={() => makeRequest(`/sessions/${sessionId}`,  )}
@@ -135,7 +134,7 @@ function App() {
             
             <select
               value={newStatus}
-              onChange={(e) => setNewStatus(e.target.value)}
+              onChange={e => setNewStatus(e.target.value)}
             >
               <option value="active">active</option>
               <option value="ordered">ordered</option>
@@ -145,9 +144,115 @@ function App() {
             <button
               onClick={() => makeRequest(`/sessions/${sessionId}/status`, 'PATCH', {status: newStatus})}
             >
-              PATCH /sessions/{'{id}'}/status
+              PATCH /sessions/{'{session_id}'}/status
             </button>
           </fieldset>
+          
+          {/* 3. Меню */}
+          <fieldset
+            styles={{border: '1px solid #ccc', padding: '10px'}}
+          >
+            <legend>3. Меню (/sessions/{'{session_id}'}/menu)</legend>
+            <input
+              type='number'
+              placeholder='Session ID'
+              value={sessionId}
+              onChange={e => setSessionId(Number(e.target.value))}
+            />
+            <input
+              type='text'
+              placeholder='Item Name'
+              value={itemName}
+              onChange={e => setItemName(e.target.value)}
+            />
+            <input
+              type='number'
+              step='0.01'
+              placeholder='Item price'
+              value={itemPrice}
+              onChange={e => setItemPrice(Number(e.target.value))}
+            />
+
+            <button
+              onClick={() => makeRequest(`/sessions/${sessionId}/menu`, 'POST', 
+                {items: [{name: itemName, price: itemPrice}]}
+              )}
+            >
+              POST /sessions/{'{session_id}'}/menu
+            </button>
+          </fieldset>
+          
+          {/* 4. Корзина заказа */}
+          <fieldset
+            styles={{border: '1px solid #ccc', padding: '10px'}}
+          >
+            <legend>4. Корзина заказа (/orders)</legend>
+            <input
+              type='number'
+              placeholder='User ID'
+              value={userId}
+              onChange={e => setUserId(Number(e.target.value))}
+            />
+            <input 
+              type='number'
+              placeholder='Menu ID'
+              value={menuItem}
+              onChange={e => setMenuItem(Number(e.target.value))}
+            />
+            <input 
+              type='number'
+              step='1'
+              placeholder='Quantity'
+              value={quantity}
+              onChange={e => setQuantity(Number(e.target.value))}
+            />
+            
+            <button
+              onClick={() => makeRequest(`/orders`, 'POST', 
+                {user_id: userId, menu_id: menuItem, quantity: quantity}
+              )}
+            >
+              POST /orders
+            </button>
+
+            <hr /> 
+
+            <input 
+              type='number'
+              placeholder='Order Item ID'
+              value={orderItemId}
+              onChange={e => setOrderItemId(Number(e.target.value))}
+            />
+            
+            <button
+              onClick={() => makeRequest(`/orders/{order_item_id}`, 'DELETE', 
+                {order_item_id: orderItemId}
+              )}
+            >
+              DELETE /orders/{'{order_item_id}'}
+            </button>
+          </fieldset>
+
+          {/* 5. Отчеты */}
+          <fieldset
+            styles={{border: '1px solid #ccc', padding: '10px'}}
+          >
+            <legend>5. Отчеты (/sessions/{"{session_id}"}/summary)</legend>
+
+            <input 
+              type='number'
+              placeholder='Session ID'
+              value={sessionId}
+              onChange={(e) => setSessionId(Number(e.target.value))}
+            />
+            
+            <button
+              onClick={() => makeRequest(`/sessions/${sessionId}/summary`, )}
+            >
+              GET /sessions/{"{session_id}"}/summary
+            </button>
+          </fieldset>
+
         </div>
 
         {/* RIGHT COL: Results */}

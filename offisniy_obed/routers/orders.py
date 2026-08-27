@@ -25,7 +25,7 @@ async def add_item_to_order(
         'price': menu_item.price,
     }
 
-# DELETE /orders/{order_ite,_id}
+# DELETE /orders/{order_item_id}
 @router.delete('/{order_item_id}')
 async def remove_item_from_order(
     order_item_id: int,

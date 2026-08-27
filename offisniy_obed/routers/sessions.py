@@ -11,7 +11,6 @@ from crud import (
 from schemas import (
     SessionCreate, 
     SessionRespone, 
-    SessionStatus, 
     SessionStatusUpdate
 )
 
