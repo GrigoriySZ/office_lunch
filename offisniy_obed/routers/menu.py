@@ -3,14 +3,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from typing import List
 from crud import add_menu_item
-from schemas import MenuItemCreate, MenuItemRestaurant
+from schemas import MenuItemCreate, MenuItemResponse
 
 router = APIRouter(tags=['Управлене меню сессии'])
 
 # POST /sessions/{session_id}/menu
 @router.post(
     '/sessions/{session_id}/menu',
-    response_model=List[MenuItemRestaurant],
+    response_model=List[MenuItemResponse],
     status_code=201
 )
 async def add_menu(

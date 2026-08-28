@@ -6,7 +6,7 @@ DATABASE_URL = f'sqlite+aiosqlite:///{os.path.join(os.path.dirname(__file__), "o
 
 engine = create_async_engine(
     DATABASE_URL,
-    echo=True,
+    echo=False,
     connect_args={"check_same_thread": False}
 )
 

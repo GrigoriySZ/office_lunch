@@ -15,8 +15,8 @@ class User(Base):
     __tablename__ = 'users'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, index=True)
-    username: Mapped[str] = mapped_column(String,unique=True, nullable=False)
-    email: Mapped[str] = mapped_column(String,unique=True, nullable=False)
+    username: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     # связи
     created_sessions: Mapped[list['Session']] = relationship('Session', back_populates='creator')
@@ -46,7 +46,7 @@ class MenuItem(Base):
 
     # связи
     session: Mapped['Session'] = relationship('Session', back_populates='menu_items')
-    order_items: Mapped[list['OrderItem']] = relationship('OrderItem', back_populates='menu_item')
+    order_items: Mapped[list['OrderItem']] = relationship('OrderItem', back_populates='menu_item', lazy='selectin')
 
 class OrderItem(Base):
     __tablename__ = 'order_items'

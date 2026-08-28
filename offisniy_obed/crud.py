@@ -135,6 +135,8 @@ async def add_order_item(db: AsyncSession, data: OrderItemCreate) -> OrderItem:
             menu_item_id=data.menu_item_id,
             quantity=data.quantity
         )
+
+        db.add(new_order)
         await db.flush()
         await db.refresh(new_order)
         return new_order

@@ -1,14 +1,7 @@
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime
-from enum import Enum
+from models import SessionStatus
 from typing import Optional, List
-
-class SessionStatus(str, Enum):
-    active = 'active'
-    ordered = 'ordered'
-    delivered = 'delivered'
-    cancelled = 'cancelled'
-
 
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=1, max_length=50, description='Имя или никнейм пользователя')
@@ -29,8 +22,9 @@ class SessionCreate(BaseModel):
 class SessionStatusUpdate(BaseModel):
     status: SessionStatus = Field(..., description='Новый статус сессии')
 
-class MenuItemRestaurant(BaseModel):
+class MenuItemResponse(BaseModel):
     id: int
+    session_id: int 
     name: str 
     price: float
     model_config = ConfigDict(from_attributes=True)
@@ -39,14 +33,14 @@ class MenuItemCreate(BaseModel):
     name: str = Field(..., min_length=1, description='Название блюда')
     price: float = Field(..., gt=0, description='Цена блюда')
 
-class SessionRespone(BaseModel):
+class SessionResponse(BaseModel):
     id: int
     creator_id: int 
     restaurant_name: str 
     status: SessionStatus
     created_at: datetime
     deadline: datetime 
-    menu_items: List[MenuItemRestaurant] = []
+    menu_items: List[MenuItemResponse] = Field(default_factory=list)
     model_config = ConfigDict(from_attributes=True)
 
 class OrderItemCreate(BaseModel):
