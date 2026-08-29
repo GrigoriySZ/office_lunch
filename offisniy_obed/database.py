@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine, AsyncSession
 from sqlalchemy.orm import DeclarativeBase
+from typing import AsyncGenerator
 import os 
 
 DATABASE_URL = f'sqlite+aiosqlite:///{os.path.join(os.path.dirname(__file__), "office_lunch.db")}'
@@ -19,7 +20,7 @@ AsyncSessionLocal = async_sessionmaker(
 class Base(DeclarativeBase):
     pass
 
-async def get_db() -> AsyncSession: 
+async def get_db() -> AsyncGenerator[AsyncSession, None]: 
     async with AsyncSessionLocal() as session:
         try: 
             yield session

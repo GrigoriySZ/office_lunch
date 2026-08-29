@@ -29,8 +29,8 @@ class Session(Base):
     creator_id: Mapped[int] = mapped_column(Integer, ForeignKey('users.id'), nullable=False)
     restaurant_name: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[SessionStatus] = mapped_column(SQLEnum(SessionStatus), default=SessionStatus.active, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
-    deadline: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=False), server_default=func.now(), nullable=False)
+    deadline: Mapped[datetime] = mapped_column(DateTime(timezone=False), nullable=False)
 
     # связи
     creator: Mapped['User'] = relationship('User', back_populates='created_sessions', lazy='selectin')

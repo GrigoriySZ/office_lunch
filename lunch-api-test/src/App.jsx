@@ -42,7 +42,7 @@ function App() {
   };
 
   return (
-    <div styles={{
+    <div style={{
       padding: '20px', fontFamily: 'monospace', maxWidth: '1100px',margin: '0 auto'}}
     >
       <h1>Тестирование API "Офисный обед"</h1>
@@ -55,7 +55,7 @@ function App() {
         >
           {/* 1. Пользователи */}
           <fieldset
-            styles={{border: '1px solid #ccc', padding: '10px'}}
+            style={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>1. Пользователи (/users)</legend>
             <button onClick={() => makeRequest('/users/')}>
@@ -81,7 +81,7 @@ function App() {
           
           {/* 2. Сессии */}
           <fieldset
-            styles={{border: '1px solid #ccc', padding: '10px'}}
+            style={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>2. Сессии (/sessions)</legend>
             <button onClick={() => makeRequest('/sessions/')}>
@@ -117,12 +117,12 @@ function App() {
             </button>
 
             <hr />
-
+            
             <input
               type='number'
               placeholder='Session ID'
               value={sessionId}
-              onChange={e => setSessionId(Number(e.targer.value))}
+              onChange={e => setSessionId(Number(e.target.value))}
             />
             <button
               onClick={() => makeRequest(`/sessions/${sessionId}`,  )}
@@ -131,7 +131,12 @@ function App() {
             </button>
 
             <hr />
-            
+            <input
+              type='number'
+              placeholder='Session ID'
+              value={sessionId}
+              onChange={e => setSessionId(Number(e.target.value))}
+            />
             <select
               value={newStatus}
               onChange={e => setNewStatus(e.target.value)}
@@ -150,7 +155,7 @@ function App() {
           
           {/* 3. Меню */}
           <fieldset
-            styles={{border: '1px solid #ccc', padding: '10px'}}
+            style={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>3. Меню (/sessions/{'{session_id}'}/menu)</legend>
             <input
@@ -175,7 +180,7 @@ function App() {
 
             <button
               onClick={() => makeRequest(`/sessions/${sessionId}/menu`, 'POST', 
-                {items: [{name: itemName, price: itemPrice}]}
+                [{name: itemName, price: itemPrice},]
               )}
             >
               POST /sessions/{'{session_id}'}/menu
@@ -184,7 +189,7 @@ function App() {
           
           {/* 4. Корзина заказа */}
           <fieldset
-            styles={{border: '1px solid #ccc', padding: '10px'}}
+            style={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>4. Корзина заказа (/orders)</legend>
             <input
@@ -209,7 +214,7 @@ function App() {
             
             <button
               onClick={() => makeRequest(`/orders`, 'POST', 
-                {user_id: userId, menu_id: menuItem, quantity: quantity}
+                {user_id: userId, menu_item_id: menuItem, quantity: quantity}
               )}
             >
               POST /orders
@@ -225,7 +230,7 @@ function App() {
             />
             
             <button
-              onClick={() => makeRequest(`/orders/{order_item_id}`, 'DELETE', 
+              onClick={() => makeRequest(`/orders/${orderItemId}`, 'DELETE', 
                 {order_item_id: orderItemId}
               )}
             >
@@ -235,7 +240,7 @@ function App() {
 
           {/* 5. Отчеты */}
           <fieldset
-            styles={{border: '1px solid #ccc', padding: '10px'}}
+            style={{border: '1px solid #ccc', padding: '10px'}}
           >
             <legend>5. Отчеты (/sessions/{"{session_id}"}/summary)</legend>
 

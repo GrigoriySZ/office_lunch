@@ -2,7 +2,7 @@ from fastapi import APIRouter,Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from typing import List
-from crud import add_order_item, delete_order_item
+from crud import add_order_item, delete_order_item, get_menu_item_by_id
 from schemas import OrderItemCreate, OrderItemResponse
 
 router = APIRouter(prefix='/orders', tags=['Формирование корзины заказов'])
@@ -14,12 +14,11 @@ async def add_item_to_order(
     db: AsyncSession = Depends(get_db)
 ):
     order_item = await add_order_item(db, data)
-    from crud import get_menu_item_by_id
     menu_item = await get_menu_item_by_id(db, order_item.menu_item_id)
     return {
         'id': order_item.id,
         'user_id': order_item.user_id,
-        'menu_item': order_item.menu_item_id,
+        'menu_item_id': order_item.menu_item_id,
         'quantity': order_item.quantity,
         'name': menu_item.name,
         'price': menu_item.price,

@@ -22,8 +22,8 @@ async def get_session_summary(
 
     # Сгруппированный список блюд для ресторана
     # SELECT menu_items.name, menu_items
-            # SUM(order_items.quantity) as total_quantity, 
-            # SUM(order_items.quantity * menu_items.price) as total_price
+        # SUM(order_items.quantity) as total_quantity, 
+        # SUM(order_items.quantity * menu_items.price) as total_price
     # FROM order_items
     # JOIN menu_items ON order_items.menu_item_id = menu_items.id
     # WHERE menu_items.session_id = :session_id
@@ -59,7 +59,7 @@ async def get_session_summary(
         .where(MenuItem.session_id == session_id)
     )
     total_result = await db.execute(total_query)
-    grand_total = total_result.scalar() or 0
+    grand_total = float(total_result.scalar() or 0)
 
     # Спилт чек
     split_query = (
@@ -75,7 +75,6 @@ async def get_session_summary(
         .join(User, OrderItem.user_id == User.id)
         .join(MenuItem, OrderItem.menu_item_id == MenuItem.id)
         .where(MenuItem.session_id == session_id)
-        .group_by(User.id)
     )
     split_result = await db.execute(split_query)
     split_rows = split_result.all()
@@ -86,20 +85,21 @@ async def get_session_summary(
         if uid not in user_dict:
             user_dict[uid] = {
                 'user_id': uid,
-                'user_name': row.username,
+                'username': row.username,
                 'items': [],
                 'total': 0
             }
-            user_dict[uid]['items'].append(
-                OrderItemResponse(
-                    id=row.order_item_id,
-                    user_id=uid,
-                    menu_item_id=row.menu_item_id,
-                    quantity=row.quantity,
-                    price=row.price
-                )
+        user_dict[uid]['items'].append(
+            OrderItemResponse(
+                id=row.order_item_id,
+                user_id=uid,
+                name=row.name,
+                menu_item_id=row.menu_item_id,
+                quantity=row.quantity,
+                price=row.price
             )
-            user_dict[uid]['total'] += row.quantity * row.price
+        )
+        user_dict[uid]['total'] += row.quantity * row.price
     
     split_check = [
         UserSplit(

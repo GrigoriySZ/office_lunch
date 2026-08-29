@@ -4,11 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from database import get_db
 from typing import List
-from models import Session
+from models import Session, MenuItem
 from crud import (
     create_session, 
     get_active_sessions, 
-    get_session_by_id, 
     update_session_status
 )
 from schemas import (
@@ -52,5 +51,5 @@ async def change_session_status(
     db: AsyncSession = Depends(get_db)
 ):
     session = await update_session_status(db, session_id, status_data.status)
- 
+
     return session

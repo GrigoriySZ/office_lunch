@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 from models import User, Session, MenuItem, OrderItem
 from schemas import UserCreate, SessionCreate, MenuItemCreate, OrderItemCreate, SessionStatus
 from fastapi import HTTPException 
-from datetime import datetime
+from datetime import datetime, timezone
 
 async def create_user(db: AsyncSession, user_data: UserCreate)->User:
     new_user = User(username=user_data.username, email=user_data.email)
@@ -14,7 +14,7 @@ async def create_user(db: AsyncSession, user_data: UserCreate)->User:
 
 async def get_all_users(db: AsyncSession)->list[User]:
     result = await db.execute(select(User))
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 async def get_user_by_id(db: AsyncSession, user_id: int) -> User:
     result = await db.execute(select(User).where(User.id == user_id))
@@ -23,7 +23,7 @@ async def get_user_by_id(db: AsyncSession, user_id: int) -> User:
         raise HTTPException(status_code=404, detail=f'Пользователь с id {user_id} не найден')
     return user 
 
-async def create_session(db: AsyncSession, session_data: SessionCreate)->Session:
+async def create_session(db: AsyncSession, session_data: SessionCreate) -> Session:
     if session_data.deadline <= datetime.now():
         raise HTTPException(status_code=400, detail='Дедлайн должен быть строго в будущем')
     await get_user_by_id(db, session_data.creator_id)
@@ -40,7 +40,7 @@ async def create_session(db: AsyncSession, session_data: SessionCreate)->Session
 
 async def get_active_sessions(db: AsyncSession) -> list[Session]:
     result = await db.execute(select(Session).where(Session.status == SessionStatus.active))
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 async def get_session_by_id(db: AsyncSession, session_id: int) -> Session:
     result = await db.execute(select(Session).where(Session.id == session_id))
